@@ -29,7 +29,8 @@ export default function Sidebar() {
     acceptInvite,
     declineInvite,
     logsIngestedCount,
-    billingPlan
+    billingPlan,
+    scenario
   } = useSimulation();
   const { user, signOut } = useAuth();
 

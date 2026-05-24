@@ -5,6 +5,9 @@ import WorkspaceLayout from "@/components/WorkspaceLayout";
 import AlertsHub from "@/components/AlertsHub";
 import { BookOpen, Activity, AlertOctagon, Copy, CheckCircle2 } from "lucide-react";
 import { useSimulation } from "@/context/SimulationContext";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function IntegrationsSettings() {
   const { activeProject } = useSimulation();
@@ -26,55 +29,32 @@ export default function IntegrationsSettings() {
 
   return (
     <WorkspaceLayout>
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 space-y-12 font-sans animate-fadeIn">
+      <div className="w-full space-y-12 font-sans animate-fadeIn relative z-10">
         
-        {/* Header Section */}
-        <div className="relative pb-8 mb-8 border-b border-white/5">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-500/10 via-transparent to-transparent pointer-events-none -mt-10" />
-          <div className="relative z-10 flex flex-col gap-4">
-            <div className="flex items-center space-x-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/10 border border-violet-500/25 text-violet-400 shadow-[0_0_20px_rgba(139,92,246,0.15)]">
-                <Activity className="h-6 w-6" />
-              </div>
-              <div className="space-y-1">
-                <h1 className="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-zinc-400">Integrations & Webhooks</h1>
-                <p className="text-sm text-zinc-400 max-w-2xl font-light">
-                  Connect your source code repositories, link notification dispatchers, and configure external telemetry ingestion pipelines.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PageHeader 
+          icon={Activity}
+          title="Integrations & Webhooks"
+          description="Connect your source code repositories, link notification dispatchers, and configure external telemetry ingestion pipelines."
+        />
 
         {/* Alerts Hub component already redesigned inside itself */}
-        <div className="animate-fadeIn space-y-5">
-          <h2 className="text-base font-bold text-white tracking-tight flex items-center space-x-2">
-            <span className="h-3 w-3 rounded-full bg-emerald-500/20 flex items-center justify-center">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            </span>
-            <span>Outgoing Dispatch & Alert Policies</span>
-          </h2>
-          <AlertsHub />
+        <div className="animate-fadeIn">
+          <DashboardSection title="Outgoing Dispatch & Alert Policies">
+            <AlertsHub />
+          </DashboardSection>
         </div>
 
         {/* Integration Guide Content */}
-        <div className="space-y-8 animate-fadeIn pt-10">
-          <div className="space-y-2">
-            <h2 className="text-base font-bold tracking-tight text-white flex items-center space-x-2">
-              <span className="h-3 w-3 rounded-full bg-cyan-500/20 flex items-center justify-center">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse"></span>
-              </span>
-              <span>Inbound Telemetry Ingestion</span>
-            </h2>
-            <p className="text-xs text-zinc-400 font-light max-w-3xl leading-relaxed">
-              When external diagnostic tools detect anomalies, they forward JSON payloads to your project's autonomous webhooks, instantly triggering PulsePilot's AI diagnostic and mitigation workflows.
-            </p>
-          </div>
+        <div className="space-y-8 animate-fadeIn pt-4">
+          <DashboardSection 
+            title="Inbound Telemetry Ingestion" 
+            description="When external diagnostic tools detect anomalies, they forward JSON payloads to your project's autonomous webhooks, instantly triggering PulsePilot's AI diagnostic and mitigation workflows."
+          >
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             
             {/* Datadog Guide */}
-            <div className="bg-zinc-950 rounded-2xl border border-white/5 shadow-2xl relative group overflow-hidden transition-all hover:border-emerald-500/30">
+            <Card noPadding className="hover:border-emerald-500/30">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
               
               <div className="p-6 border-b border-white/5 relative z-10 flex items-center justify-between bg-black/40 backdrop-blur-md">
@@ -130,10 +110,10 @@ export default function IntegrationsSettings() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Sentry Guide */}
-            <div className="bg-zinc-950 rounded-2xl border border-white/5 shadow-2xl relative group overflow-hidden transition-all hover:border-rose-500/30">
+            <Card noPadding className="hover:border-rose-500/30">
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-rose-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
               
               <div className="p-6 border-b border-white/5 relative z-10 flex items-center justify-between bg-black/40 backdrop-blur-md">
@@ -189,11 +169,11 @@ export default function IntegrationsSettings() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
 
           </div>
+        </DashboardSection>
         </div>
-
       </div>
     </WorkspaceLayout>
   );

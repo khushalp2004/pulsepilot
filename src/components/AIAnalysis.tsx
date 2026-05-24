@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSimulation } from "@/context/SimulationContext";
 import { usePlanGate, getMinPlan } from "@/lib/planGate";
-import { Brain, Sparkles, AlertOctagon, Layers, ShieldCheck, HelpCircle, ExternalLink, Loader2, Lock } from "lucide-react";
+import { Brain, Sparkles, AlertOctagon, Layers, ShieldCheck, HelpCircle, ExternalLink, Loader2, Lock, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Custom SVG Icons to prevent dependency version conflicts
@@ -62,6 +62,36 @@ export default function AIAnalysis() {
   const [jiraTicket, setJiraTicket] = useState<{ id: string; url: string } | null>(null);
   const [slackAlert, setSlackAlert] = useState<{ id: string; url: string } | null>(null);
   const [loadingType, setLoadingType] = useState<string | null>(null);
+  const [isFetchingLatest, setIsFetchingLatest] = useState(true);
+  const [localAiAnalysis, setLocalAiAnalysis] = useState<any>(null);
+
+  const displayAnalysis = localAiAnalysis || aiAnalysis;
+
+  // Fetch the latest diagnosis from the DB when the component mounts or project changes
+  useEffect(() => {
+    if (!activeProject) return;
+    let isMounted = true;
+    
+    const fetchLatestDiagnosis = async () => {
+      setIsFetchingLatest(true);
+      try {
+        const res = await fetch(`/api/ai/diagnose/latest?projectId=${activeProject.id}`);
+        const data = await res.json();
+        
+        if (data.success && data.analysis && isMounted) {
+          setLocalAiAnalysis(data.analysis);
+          setHasDiagnosed(true);
+        }
+      } catch (err) {
+        console.error("Failed to fetch latest diagnosis:", err);
+      } finally {
+        if (isMounted) setIsFetchingLatest(false);
+      }
+    };
+    
+    fetchLatestDiagnosis();
+    return () => { isMounted = false; };
+  }, [activeProject]);
 
   // Reset ticket states on scenario change
   useEffect(() => {
@@ -69,6 +99,7 @@ export default function AIAnalysis() {
     setJiraTicket(null);
     setSlackAlert(null);
     setHasDiagnosed(false);
+    setLocalAiAnalysis(null);
   }, [scenario]);
 
   const handleCreateIntegration = async (type: "github" | "jira" | "slack") => {
@@ -95,8 +126,8 @@ export default function AIAnalysis() {
         body: JSON.stringify({
           type,
           incidentId: scenario,
-          title: aiAnalysis.rootCause,
-          description: `Affected Services: ${aiAnalysis.affectedServices}\nSuggested Fix: ${aiAnalysis.suggestedFix}`,
+          title: displayAnalysis.rootCause,
+          description: `Affected Services: ${displayAnalysis.affectedServices}\nSuggested Fix: ${displayAnalysis.suggestedFix}`,
           githubPat: storedGithubToken || storedPat,
           githubOwner: storedOwner,
           githubRepo: storedRepo,
@@ -131,7 +162,7 @@ export default function AIAnalysis() {
     setAnimatedConfidence(0);
     
     // Ramping up confidence percentage
-    const targetConfidence = aiAnalysis.confidence;
+    const targetConfidence = displayAnalysis.confidence;
     let currentConf = 0;
     confidenceInterval = setInterval(() => {
       if (currentConf >= targetConfidence) {
@@ -153,9 +184,9 @@ export default function AIAnalysis() {
     setServicesLen(0);
     setFixLen(0);
 
-    const causeStr = aiAnalysis.rootCause;
-    const servicesStr = aiAnalysis.affectedServices;
-    const fixStr = aiAnalysis.suggestedFix;
+    const causeStr = displayAnalysis.rootCause;
+    const servicesStr = displayAnalysis.affectedServices;
+    const fixStr = displayAnalysis.suggestedFix;
 
     let timer1: NodeJS.Timeout;
     let timer2: NodeJS.Timeout;
@@ -204,11 +235,11 @@ export default function AIAnalysis() {
       clearTimeout(timer2);
       clearTimeout(timer3);
     };
-  }, [aiAnalysis]);
+  }, [displayAnalysis]);
 
   // Visual markers based on Severity
   const getSeverityBadge = () => {
-    const sev = aiAnalysis.severity;
+    const sev = displayAnalysis.severity;
     if (sev === "Critical") return "bg-rose-500/10 text-rose-400 border-rose-500/30";
     if (sev === "High") return "bg-amber-500/10 text-amber-400 border-amber-500/30";
     if (sev === "Warning") return "bg-yellow-500/10 text-yellow-400 border-yellow-500/30";
@@ -276,7 +307,7 @@ export default function AIAnalysis() {
                   <div className="flex items-center space-x-2">
                     <h3 className="text-md font-semibold text-zinc-200">Incident Diagnosis</h3>
                     <span className={cn("px-2 py-0.5 rounded-full text-[9px] font-bold border", getSeverityBadge())}>
-                      {aiAnalysis.severity}
+                      {displayAnalysis.severity}
                     </span>
                   </div>
                   <p className="text-[11px] text-zinc-500 mt-0.5">Autonomous root cause extraction agent.</p>
@@ -316,10 +347,12 @@ export default function AIAnalysis() {
             {/* Content Area */}
             {!hasDiagnosed ? (
               <div className="flex flex-col items-center justify-center py-16 space-y-6 z-10 relative">
-                {isDiagnosing ? (
+                {isDiagnosing || isFetchingLatest ? (
                   <>
                     <Loader2 className="w-10 h-10 animate-spin text-violet-500" />
-                    <p className="text-zinc-400 font-mono text-xs animate-pulse">Running AI telemetry heuristics...</p>
+                    <p className="text-zinc-400 font-mono text-xs animate-pulse">
+                      {isFetchingLatest ? "Fetching latest AI diagnostic state from database..." : "Running AI telemetry heuristics..."}
+                    </p>
                   </>
                 ) : (
                   <>
@@ -334,7 +367,8 @@ export default function AIAnalysis() {
                     </div>
                     <button
                       onClick={async () => {
-                        await runDiagnostics();
+                        const result = await runDiagnostics();
+                        if (result) setLocalAiAnalysis(result);
                         setHasDiagnosed(true);
                       }}
                       disabled={isDiagnosing || !canAccess("ai_diagnostics")}
@@ -359,7 +393,7 @@ export default function AIAnalysis() {
                 </span>
                 <div className="pl-3.5 border-l-2 border-white/5">
                   <p className="text-white font-medium text-[13px] cursor-blink leading-relaxed min-h-[20px] break-words">
-                    {aiAnalysis.rootCause.substring(0, causeLen)}
+                    {displayAnalysis.rootCause.substring(0, causeLen)}
                   </p>
                 </div>
               </div>
@@ -372,7 +406,7 @@ export default function AIAnalysis() {
                 </span>
                 <div className="pl-3.5 border-l-2 border-white/5">
                   <p className="text-violet-300 font-semibold leading-relaxed min-h-[16px] text-[13px] break-words">
-                    {aiAnalysis.affectedServices.substring(0, servicesLen)}
+                    {displayAnalysis.affectedServices.substring(0, servicesLen)}
                   </p>
                 </div>
               </div>
@@ -385,7 +419,7 @@ export default function AIAnalysis() {
                 </span>
                 <div className="pl-3.5 border-l-2 border-white/5">
                   <p className="text-zinc-300 leading-relaxed min-h-[36px] text-[13px] break-words">
-                    {aiAnalysis.suggestedFix.substring(0, fixLen)}
+                    {displayAnalysis.suggestedFix.substring(0, fixLen)}
                   </p>
                 </div>
               </div>
@@ -483,7 +517,7 @@ export default function AIAnalysis() {
               </div>
 
               {/* Action buttons for integrations */}
-              {scenario !== "HEALTHY" && (
+              {displayAnalysis.severity !== "Healthy" && (
                 <div className="mt-6 pt-5 border-t border-zinc-900/60 relative z-10">
                   <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold block mb-3 font-mono">
                     Trigger Outage Integrations
@@ -602,6 +636,30 @@ export default function AIAnalysis() {
                   </div>
                 </div>
               )}
+              
+              {/* Re-run Button */}
+              <div className="mt-8 flex justify-end relative z-10 border-t border-white/5 pt-6">
+                <button
+                  onClick={async () => {
+                    setLocalAiAnalysis(null);
+                    const result = await runDiagnostics();
+                    if (result) setLocalAiAnalysis(result);
+                    // trigger re-animation by resetting states
+                    setHasDiagnosed(false);
+                    setTimeout(() => setHasDiagnosed(true), 100);
+                  }}
+                  disabled={isDiagnosing || !canAccess("ai_diagnostics")}
+                  className="px-5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-bold text-xs transition-all disabled:opacity-50 flex items-center space-x-2 border border-white/10"
+                >
+                  {isDiagnosing ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  )}
+                  <span>Re-run AI Diagnosis</span>
+                </button>
+              </div>
+
               </div>
               </>
             )}
@@ -615,13 +673,13 @@ export default function AIAnalysis() {
                 <span className="tracking-widest uppercase">Error Clustering Rollups</span>
               </span>
               <span className="text-[10px] text-cyan-400/80 font-mono bg-cyan-500/10 px-2 py-1 rounded-full border border-cyan-500/20">
-                {aiAnalysis.groupings.length} groups isolated
+                {displayAnalysis.groupings?.length || 0} groups isolated
               </span>
             </div>
 
-            {scenario !== "HEALTHY" ? (
+            {displayAnalysis.severity !== "Healthy" ? (
               <div className="space-y-4">
-                {aiAnalysis.groupings.map((group, idx) => (
+                {displayAnalysis.groupings?.map((group: any, idx: number) => (
                   <div 
                     key={idx}
                     className="bg-black/60 backdrop-blur-xl rounded-2xl border border-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.5)] p-5 relative overflow-hidden transition-all hover:border-white/20 hover:shadow-[0_0_40px_rgba(139,92,246,0.15)] group hover:-translate-y-0.5 duration-300"

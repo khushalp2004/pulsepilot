@@ -8,6 +8,9 @@ import {
   HelpCircle, Loader2, DollarSign, Award, X 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function BillingPortal() {
   const { billingPlan, setBillingPlan, logsIngestedCount } = useSimulation();
@@ -97,8 +100,13 @@ export default function BillingPortal() {
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-8 animate-fadeIn w-full relative z-10">
       
+      <PageHeader 
+        icon={CreditCard}
+        title="Usage & Billing"
+        description="Monitor telemetry ingestion quotas and manage your workspace subscription plan."
+      />
       {/* Stripe Checkout Simulator Modal */}
       {checkoutModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fadeIn">
@@ -230,9 +238,9 @@ export default function BillingPortal() {
       )}
 
       {/* Quota Progress Header Card */}
-      <div className="bg-[#0a0a0a] rounded-xl border border-white/5 shadow-2xl p-5 space-y-4 relative overflow-hidden group">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+      <DashboardSection title="Current Billing Cycle">
+        <Card className="p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
           <div className="flex items-center space-x-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20">
               <Server className="h-5 w-5" />
@@ -271,25 +279,21 @@ export default function BillingPortal() {
             {quotaPercentage > 80 && <span className="text-rose-400">Warning: Quota limits approaching</span>}
           </div>
         </div>
-      </div>
+        </Card>
+      </DashboardSection>
 
       {/* Plan Card Pricing Deck */}
-      <div className="space-y-4">
-        <div>
-          <h3 className="text-sm font-bold text-white font-sans tracking-tight">Workspace Plans</h3>
-          <p className="text-[10px] text-zinc-500 mt-0.5">Select a telemetry scale tier tailored for your services.</p>
-        </div>
-
+      <DashboardSection 
+        title="Workspace Plans" 
+        description="Select a telemetry scale tier tailored for your services."
+      >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           {/* Free sandbox card */}
-          <div className={cn(
-            "bg-[#0a0a0a] rounded-2xl border p-5 space-y-6 relative overflow-hidden transition-all flex flex-col justify-between group/card shadow-2xl",
-            billingPlan === "Free" 
-              ? "border-white/20" 
-              : "border-white/5"
+          <Card className={cn(
+            "flex flex-col justify-between h-full",
+            billingPlan === "Free" ? "border-white/20" : "border-white/5"
           )}>
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-white/[0.02] via-transparent to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-none" />
             <div className="space-y-4 relative z-10">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest font-mono">Free Plan</span>
@@ -331,16 +335,13 @@ export default function BillingPortal() {
             >
               Downgrade Plan
             </button>
-          </div>
+          </Card>
 
           {/* Professional card */}
-          <div className={cn(
-            "bg-[#0a0a0a] rounded-2xl border p-5 space-y-6 relative overflow-hidden transition-all flex flex-col justify-between group/card shadow-2xl",
-            billingPlan === "Pro" 
-              ? "border-white/20" 
-              : "border-white/5"
+          <Card className={cn(
+            "flex flex-col justify-between h-full",
+            billingPlan === "Pro" ? "border-white/20" : "border-white/5"
           )}>
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-white/[0.02] via-transparent to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-none" />
             <div className="space-y-4 relative z-10">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest font-mono">Pro Plan</span>
@@ -381,16 +382,13 @@ export default function BillingPortal() {
             >
               {billingPlan === "Pro" ? "Active Plan" : "Upgrade with Stripe"}
             </button>
-          </div>
+          </Card>
 
           {/* Enterprise card */}
-          <div className={cn(
-            "bg-[#0a0a0a] rounded-2xl border p-5 space-y-6 relative overflow-hidden transition-all flex flex-col justify-between group/card shadow-2xl",
-            billingPlan === "Enterprise" 
-              ? "border-white/20" 
-              : "border-white/5"
+          <Card className={cn(
+            "flex flex-col justify-between h-full",
+            billingPlan === "Enterprise" ? "border-white/20" : "border-white/5"
           )}>
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-white/[0.02] via-transparent to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity pointer-events-none" />
             <div className="space-y-4 relative z-10">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest font-mono">Enterprise Plan</span>
@@ -431,10 +429,10 @@ export default function BillingPortal() {
             >
               {billingPlan === "Enterprise" ? "Active Plan" : "Upgrade with Stripe"}
             </button>
-          </div>
+          </Card>
 
         </div>
-      </div>
+      </DashboardSection>
 
     </div>
   );

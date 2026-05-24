@@ -5,6 +5,9 @@ import WorkspaceLayout from "@/components/WorkspaceLayout";
 import { Database, Sliders } from "lucide-react";
 import { useSimulation } from "@/context/SimulationContext";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function DiagnosticsSettings() {
   const { dbStatus } = useSimulation();
@@ -32,27 +35,17 @@ export default function DiagnosticsSettings() {
 
   return (
     <WorkspaceLayout>
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 space-y-12 font-sans animate-fadeIn">
+      <div className="w-full space-y-12 font-sans animate-fadeIn relative z-10">
         
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-900">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <Sliders className="h-5 w-5 text-violet-400" />
-              <h1 className="text-2xl font-bold tracking-tight text-zinc-100 font-mono">System Diagnostics</h1>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Configure telemetry thresholds and check database connection health.
-            </p>
-          </div>
-        </div>
+        <PageHeader 
+          icon={Sliders}
+          title="System Diagnostics"
+          description="Configure telemetry thresholds and check database connection health."
+        />
 
         <div className="space-y-8 animate-fadeIn">
           {/* Database integration status */}
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold text-zinc-200 font-mono uppercase tracking-wider flex items-center gap-1.5">
-              <Database className="h-4 w-4 text-violet-400" /> Connection Health
-            </h2>
+          <DashboardSection title="Connection Health">
             
             <div className={cn("glass-panel rounded-xl border p-5 space-y-3", status.color)}>
               <div className="flex items-center justify-between">
@@ -69,15 +62,11 @@ export default function DiagnosticsSettings() {
                 {status.desc}
               </p>
             </div>
-          </div>
+          </DashboardSection>
 
           {/* Scaling parameters */}
-          <div className="space-y-3">
-            <h2 className="text-sm font-bold text-zinc-200 font-mono uppercase tracking-wider flex items-center gap-1.5">
-              <Sliders className="h-4 w-4 text-violet-400" /> Ingestion & Data Policy
-            </h2>
-
-            <div className="glass-panel border border-zinc-900 bg-zinc-950/20 rounded-xl p-5 space-y-6">
+          <DashboardSection title="Ingestion & Data Policy">
+            <Card className="space-y-6">
               {/* Batch count slider */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center text-xs font-mono">
@@ -117,8 +106,8 @@ export default function DiagnosticsSettings() {
                   Purges logs automatically after threshold days to minimize indexing payload size on server storage.
                 </p>
               </div>
-            </div>
-          </div>
+            </Card>
+          </DashboardSection>
         </div>
 
       </div>

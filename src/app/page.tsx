@@ -15,41 +15,41 @@ export default function LandingPage() {
 
   const pricingPlans = [
     {
-      name: "Sandbox",
+      name: "Free",
       price: "$0",
-      description: "For individual developers testing local environments.",
+      description: "Perfect for hobby projects and testing telemetry configurations.",
       features: [
-        "10,000 ingested logs/month",
+        "150,000 logs/month quota",
+        "Heuristic AI Diagnostics",
         "1 active microservice project",
-        "Local driver cache database",
-        "Slack webhook notifications"
+        "Local driver cache database"
       ],
       popular: false,
       cta: "Launch Sandbox"
     },
     {
-      name: "Pro Team",
+      name: "Pro",
       price: "$49",
-      description: "For scaling startups requiring active PostgreSQL stores.",
+      description: "Advanced AI insights and Slack notifications for core production services.",
       features: [
-        "10 Million logs/month",
+        "5,000,000 logs/month quota",
+        "Premium Groq AI Diagnostics",
+        "Slack Integration Enabled",
         "Unlimited active microservices",
-        "Supabase realtime WebSocket sync",
-        "AI Incident root-cause analysis",
-        "1-click diagnostic run triggers"
+        "Supabase realtime WebSocket sync"
       ],
       popular: true,
       cta: "Launch Pro Workspace"
     },
     {
       name: "Enterprise",
-      price: "Custom",
-      description: "For high-capacity teams with strict ingestion SLAs.",
+      price: "$499",
+      description: "Maximum scale observability clusters with custom webhook escalation integrations.",
       features: [
-        "Unlimited telemetry logs/month",
+        "50,000,000 logs/month quota",
+        "Unlimited LLM diagnostics",
+        "Jira, Slack & custom webhooks",
         "99.99% uptime SLA agreements",
-        "Dedicated fine-tuned AI models",
-        "24/7 Dedicated Slack support",
         "Custom SSO & RLS setups"
       ],
       popular: false,

@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase, isSupabaseAvailable } from "@/lib/supabase";
+import { ChatGroq } from "@langchain/groq";
+import { PromptTemplate } from "@langchain/core/prompts";
+import { StringOutputParser } from "@langchain/core/output_parsers";
+import { RunnableSequence } from "@langchain/core/runnables";
+import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import { Document } from "@langchain/core/documents";
+import fs from "fs";
+import path from "path";
 
 interface LogEntry {
   timestamp: string;
@@ -63,6 +72,34 @@ export async function POST(request: NextRequest) {
       analysisResult = getHeuristicAnalysis(logs);
     }
 
+    // 4. Persist to Database
+    if (isSupabaseAvailable && supabase) {
+      try {
+        const incidentId = `inc_${Math.random().toString(36).substr(2, 9)}`;
+        // Normalize confidence: Groq may return 0-1 float or 0-100 int
+        const rawConf = analysisResult.confidence;
+        const normalizedConfidence = rawConf <= 1 ? Math.round(rawConf * 100) : Math.round(rawConf);
+        
+        const { error: insertError } = await supabase.from("incidents").insert({
+          id: incidentId,
+          root_cause: analysisResult.rootCause,
+          severity: analysisResult.severity,
+          affected_services: analysisResult.affectedServices,
+          suggested_fix: analysisResult.suggestedFix,
+          confidence: normalizedConfidence,
+          project_id: projectId,
+        });
+        if (insertError) {
+          console.error("Supabase insert error:", JSON.stringify(insertError));
+        } else {
+          analysisResult.id = incidentId;
+          console.log("AI diagnosis saved to Supabase:", incidentId);
+        }
+      } catch (dbErr: any) {
+        console.error("Failed to persist AI diagnosis to Supabase:", dbErr.message);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       analysis: analysisResult,
@@ -74,86 +111,135 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Calls Groq API to perform root cause analysis on telemetry logs
+// Zero-Cost In-Memory RAG caching
+let cachedDocs: Document[] | null = null;
+let cachedEmbeddings: number[][] | null = null;
+
+async function getRAGDocuments(embeddings: GoogleGenerativeAIEmbeddings) {
+  if (cachedDocs && cachedEmbeddings) return { docs: cachedDocs, vectors: cachedEmbeddings };
+  
+  try {
+    const runbookPath = path.join(process.cwd(), "src/data/runbooks.md");
+    const runbookContent = fs.readFileSync(runbookPath, "utf-8");
+    
+    // Chunking the runbook into distinct documents
+    const splitter = new RecursiveCharacterTextSplitter({
+      chunkSize: 600,
+      chunkOverlap: 100,
+    });
+    
+    cachedDocs = await splitter.createDocuments([runbookContent]);
+    cachedEmbeddings = await embeddings.embedDocuments(cachedDocs.map(d => d.pageContent));
+    
+    return { docs: cachedDocs, vectors: cachedEmbeddings };
+  } catch (error) {
+    console.error("Failed to initialize RAG documents:", error);
+    throw error;
+  }
+}
+
+// Calls Groq API using LangChain LCEL Workflow and RAG Injection
 async function callGroqAPI(apiKey: string, logs: LogEntry[]) {
   const logDump = logs
-    .slice(0, 30) // Limit to 30 logs to avoid exceeding token limits
-    .map(
-      (l) =>
-        `[${l.timestamp}] ${l.method} ${l.path} - Status: ${l.status_code} - Latency: ${l.response_time}ms - Service: ${l.service} - Msg: ${l.message}`
-    )
+    .slice(0, 30) // Limit context window
+    .map((l) => `[${l.timestamp}] ${l.method} ${l.path} - Status: ${l.status_code} - Latency: ${l.response_time}ms - Service: ${l.service} - Msg: ${l.message}`)
     .join("\n");
 
-  const prompt = `You are PulsePilot AI, an autonomous DevOps diagnostic agent.
-Below is a raw stream of telemetry logs from an active production application experiencing issues.
-Review the logs and perform root cause analysis:
-1. Isolate the underlying root cause.
-2. Estimate the severity level ("Critical", "High", "Warning", "Healthy").
-3. Identify affected microservices.
-4. Suggest a step-by-step action plan to fix it.
-5. Cluster and roll up similar error traces to list the top 2-3 error groups with event counts and sample logs.
-
-Logs:
-${logDump}
-
-Your response MUST be a single raw JSON object matching this TypeScript interface, with no markdown codeblocks, no wrapping, and no backticks.
-interface AIAnalysisType {
-  rootCause: string;
-  severity: "Critical" | "High" | "Warning" | "Healthy";
-  affectedServices: string;
-  suggestedFix: string;
-  confidence: number; // percentage (0-100)
-  groupings: { title: string; count: number; sample: string }[];
-}`;
-
-  // Try multiple model names in priority order
-  const models = ["llama-3.3-70b-versatile", "llama3-8b-8192", "mixtral-8x7b-32768"];
-  let lastError: Error | null = null;
-
-  for (const model of models) {
-    try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: model,
-          messages: [{ role: "user", content: prompt }],
-          response_format: { type: "json_object" }
-        }),
+  // Step 1: Execute Vector Search (RAG)
+  let runbookContext = "No specific internal runbook protocol found. Provide general best-practice mitigations.";
+  try {
+    const geminiApiKey = process.env.GEMINI_API_KEY;
+    if (geminiApiKey) {
+      const embeddings = new GoogleGenerativeAIEmbeddings({
+        apiKey: geminiApiKey,
+        model: "text-embedding-004",
       });
-
-      if (response.status === 429) {
-        console.warn(`Groq ${model}: Rate limited (429). Trying next model...`);
-        lastError = new Error(`Rate limited on ${model}`);
-        continue;
+      
+      const { docs, vectors } = await getRAGDocuments(embeddings);
+      
+      const errorMessages = logs.filter(l => l.status_code >= 400 || l.response_time > 1000).map(l => l.message).slice(0, 3).join(" ");
+      const query = errorMessages || "General performance latency issues";
+      const queryVector = await embeddings.embedQuery(query);
+      
+      // Simple dot product cosine similarity for in-memory retrieval
+      const scoredDocs = docs.map((doc, i) => {
+        const score = queryVector.reduce((sum, val, j) => sum + val * vectors[i][j], 0);
+        return { doc, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 2);
+      
+      if (scoredDocs.length > 0) {
+        runbookContext = scoredDocs.map(d => d.doc.pageContent).join("\n\n---\n\n");
       }
-
-      if (response.status === 404) {
-        console.warn(`Groq ${model}: Model not found (404). Trying next model...`);
-        lastError = new Error(`Model ${model} not found`);
-        continue;
-      }
-
-      if (!response.ok) {
-        const errBody = await response.text();
-        console.error(`Groq ${model} returned ${response.status}:`, errBody);
-        lastError = new Error(`Groq API ${model} returned status ${response.status}`);
-        continue;
-      }
-
-      const resJson = await response.json();
-      const rawText = resJson.choices?.[0]?.message?.content || "{}";
-      return JSON.parse(rawText.trim());
-    } catch (e: any) {
-      console.error(`Groq ${model} exception:`, e.message);
-      lastError = e;
     }
+  } catch (err: any) {
+    console.error("RAG Retrieval error:", err.message);
   }
 
-  throw lastError || new Error("All Groq models failed");
+  // Step 2: Initialize LangChain Groq Model
+  const model = new ChatGroq({
+    apiKey: apiKey,
+    model: "llama-3.1-8b-instant", // Extremely fast and free
+    temperature: 0.1, // Low temperature for factual analysis
+    maxRetries: 2,
+  });
+
+  // Step 3: Define Prompt Template
+  const prompt = PromptTemplate.fromTemplate(`
+You are PulsePilot AI, an autonomous DevOps diagnostic agent.
+Below is a raw stream of telemetry logs from an active production application experiencing issues.
+
+YOUR JOB:
+1. Isolate the underlying root cause from the logs.
+2. Estimate the severity level ("Critical", "High", "Warning", "Healthy").
+3. Identify affected microservices.
+4. Cross-reference the cause against the COMPANY INTERNAL RUNBOOK provided below. If the runbook addresses this issue, you MUST use the exact "Official Mitigation Protocol" from the runbook as your suggested fix.
+5. Cluster similar error traces to list the top 1-3 error groups.
+
+--- RAW TELEMETRY LOGS ---
+{logDump}
+
+--- COMPANY INTERNAL RUNBOOK CONTEXT (RAG) ---
+{runbookContext}
+----------------------------------------------
+
+Your response MUST be a valid, minified JSON object matching exactly this schema (do NOT include markdown formatting, backticks, or any conversational text):
+{{
+  "rootCause": "string",
+  "severity": "Critical" | "High" | "Warning" | "Healthy",
+  "affectedServices": "string",
+  "suggestedFix": "string",
+  "confidence": number,
+  "groupings": [
+    {{ "title": "string", "count": number, "sample": "string" }}
+  ]
+}}
+  `);
+
+  // Step 4: Define Output Parser
+  // We use StringOutputParser and parse JSON manually to bypass heavy Zod dependencies for the Hackathon
+  const parser = new StringOutputParser();
+
+  // Step 5: Construct LCEL Chain
+  const chain = RunnableSequence.from([
+    prompt,
+    model,
+    parser
+  ]);
+
+  // Step 6: Invoke Workflow
+  try {
+    const rawResult = await chain.invoke({
+      logDump: logDump,
+      runbookContext: runbookContext,
+    });
+    
+    // Clean potential markdown blocks if the LLM hallucinated them
+    const cleanedJson = rawResult.replace(/^\`\`\`json/m, '').replace(/^\`\`\`/m, '').trim();
+    return JSON.parse(cleanedJson);
+  } catch (error: any) {
+    console.error("LangChain LCEL Execution Failed:", error);
+    throw new Error("LangChain API failure: " + error.message);
+  }
 }
 
 // Intelligent heuristic analyzer to parse logs and extract patterns when no Gemini key is provided

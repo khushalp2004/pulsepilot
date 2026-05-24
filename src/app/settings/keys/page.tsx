@@ -6,6 +6,9 @@ import { useSimulation } from "@/context/SimulationContext";
 import { 
   Plus, FolderOpen, Save, X, Edit3, Copy, Check, Trash2
 } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function KeysSettings() {
   const { 
@@ -52,36 +55,24 @@ export default function KeysSettings() {
 
   return (
     <WorkspaceLayout>
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 space-y-12 font-sans animate-fadeIn">
+      <div className="w-full space-y-12 font-sans animate-fadeIn relative z-10">
         
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <FolderOpen className="h-5 w-5 text-white" />
-              <h1 className="text-2xl font-bold tracking-tight text-white font-sans">Projects & API Keys</h1>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Manage your projects and generate telemetry API keys for your applications.
-            </p>
-          </div>
-        </div>
+        <PageHeader 
+          icon={FolderOpen}
+          title="Projects & API Keys"
+          description="Manage your projects and generate telemetry API keys for your applications."
+        />
 
         <div className="space-y-8 animate-fadeIn">
           {/* Create Project Section */}
-          <div className="space-y-4">
-            <h2 className="text-sm font-bold text-white font-sans tracking-tight flex items-center gap-1.5">
-              <Plus className="h-4 w-4 text-zinc-400" /> Create Workspace Project
-            </h2>
-
+          <DashboardSection title="Create Workspace Project">
             {!activeOrg ? (
-              <div className="bg-[#0a0a0a] border border-white/5 rounded-xl p-6 text-center text-zinc-500 font-mono text-xs">
+              <Card className="text-center text-zinc-500 font-mono text-xs">
                 Create or select an organization first.
-              </div>
+              </Card>
             ) : (
-              <div className="bg-[#0a0a0a] border border-white/5 shadow-2xl rounded-xl p-5 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <form onSubmit={handleCreateProject} className="flex flex-col sm:flex-row items-end gap-3 font-mono relative z-10">
+              <Card>
+                <form onSubmit={handleCreateProject} className="flex flex-col sm:flex-row items-end gap-3 font-mono">
                   <div className="flex-1 space-y-1.5 w-full">
                     <label className="block text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
                       New Project Name
@@ -102,20 +93,15 @@ export default function KeysSettings() {
                     <Plus className="h-4 w-4" /> Create Project
                   </button>
                 </form>
-              </div>
+              </Card>
             )}
-          </div>
+          </DashboardSection>
 
           {/* Projects list */}
           {activeOrg && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-white font-sans tracking-tight flex items-center gap-1.5">
-                <FolderOpen className="h-4 w-4 text-zinc-400" /> Organization Projects
-              </h2>
-
-              <div className="bg-[#0a0a0a] border border-white/5 shadow-2xl rounded-xl overflow-hidden p-5 relative group">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="border border-white/5 rounded-lg overflow-x-auto relative z-10">
+            <DashboardSection title="Organization Projects">
+              <Card>
+                <div className="border border-white/5 rounded-lg overflow-x-auto">
                   <table className="w-full border-collapse text-left font-mono text-[11px] text-zinc-300">
                     <thead>
                       <tr className="bg-[#111] border-b border-white/5 text-zinc-500 uppercase tracking-widest text-[9px] font-bold">
@@ -205,8 +191,8 @@ export default function KeysSettings() {
                     </tbody>
                   </table>
                 </div>
-              </div>
-            </div>
+              </Card>
+            </DashboardSection>
           )}
         </div>
       </div>

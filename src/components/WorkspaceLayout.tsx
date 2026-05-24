@@ -97,7 +97,7 @@ export default function WorkspaceLayout({ children }: { children: React.ReactNod
 
         {/* Workspace Views Main Viewport */}
         <main className="flex-1 overflow-y-auto min-w-0 relative z-0 p-6 md:p-8 lg:p-10">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-[1600px]">
             {children}
           </div>
         </main>

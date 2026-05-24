@@ -7,6 +7,9 @@ import {
   Building2, Users, Trash2, Edit3, UserPlus, Save, X, ShieldAlert 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function WorkspaceSettings() {
   const { 
@@ -43,36 +46,23 @@ export default function WorkspaceSettings() {
 
   return (
     <WorkspaceLayout>
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 space-y-12 font-sans animate-fadeIn">
+      <div className="w-full space-y-12 font-sans animate-fadeIn relative z-10">
         
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/5">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <Building2 className="h-5 w-5 text-white" />
-              <h1 className="text-2xl font-bold tracking-tight text-white font-sans">Workspace Profile</h1>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Manage organization details, team members, and access roles.
-            </p>
-          </div>
-        </div>
+        <PageHeader 
+          icon={Building2}
+          title="Workspace Profile"
+          description="Manage organization details, team members, and access roles."
+        />
 
         <div className="space-y-8 animate-fadeIn">
-          {/* Org Profile Management */}
-          <div className="space-y-4">
-            <h2 className="text-sm font-bold text-white font-sans tracking-tight flex items-center gap-1.5">
-              <Building2 className="h-4 w-4 text-zinc-400" /> Organization Profile
-            </h2>
-
+          <DashboardSection title="Organization Profile">
             {!activeOrg ? (
-              <div className="bg-[#0a0a0a] border border-white/5 rounded-xl p-6 text-center text-zinc-500 font-mono text-xs">
+              <Card className="text-center text-zinc-500 font-mono text-xs">
                 Please select or create an organization first.
-              </div>
+              </Card>
             ) : (
-              <div className="bg-[#0a0a0a] border border-white/5 shadow-2xl rounded-xl p-5 space-y-5 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 font-mono relative z-10">
+              <Card>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 font-mono">
                   <div className="flex-1 space-y-2">
                     <label className="block text-[10px] text-zinc-500 font-semibold uppercase tracking-widest">
                       Organization Name
@@ -124,22 +114,16 @@ export default function WorkspaceSettings() {
                     )}
                   </div>
                 </div>
-              </div>
+              </Card>
             )}
-          </div>
+          </DashboardSection>
 
           {/* Team Members List */}
           {activeOrg && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-white font-sans tracking-tight flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-zinc-400" /> Team Member Management
-              </h2>
-
-              <div className="bg-[#0a0a0a] border border-white/5 shadow-2xl rounded-xl overflow-hidden p-5 space-y-6 relative group">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                
+            <DashboardSection title="Team Member Management">
+              <Card className="space-y-6">
                 {/* Invite Member form */}
-                <form onSubmit={handleInviteMember} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end relative z-10">
+                <form onSubmit={handleInviteMember} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                   <div className="sm:col-span-6 space-y-1.5">
                     <label className="block text-[10px] text-zinc-500 font-mono font-bold uppercase tracking-widest">
                       Invite Member Email
@@ -233,21 +217,16 @@ export default function WorkspaceSettings() {
                     </tbody>
                   </table>
                 </div>
-
-              </div>
-            </div>
+              </Card>
+            </DashboardSection>
           )}
 
           {/* Danger Zone */}
           {activeOrg && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-rose-500 font-sans tracking-tight flex items-center gap-1.5">
-                <ShieldAlert className="h-4 w-4 text-rose-500" /> Danger Zone
-              </h2>
-
-              <div className="border border-rose-500/20 bg-rose-500/5 rounded-xl p-5 space-y-4 font-mono shadow-2xl relative overflow-hidden">
+            <DashboardSection title="Danger Zone">
+              <Card className="border-rose-500/20 bg-rose-500/5 shadow-2xl relative overflow-hidden group hover:border-rose-500/40">
                 <div className="absolute inset-0 bg-[linear-gradient(45deg,rgba(244,63,94,0.03)_25%,transparent_25%,transparent_50%,rgba(244,63,94,0.03)_50%,rgba(244,63,94,0.03)_75%,transparent_75%,transparent)] bg-[length:24px_24px] pointer-events-none" />
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10 font-mono">
                   <div className="space-y-1">
                     <span className="text-xs text-rose-400 font-bold block font-sans tracking-tight">Delete this Organization</span>
                     <span className="text-[10px] text-zinc-500 block max-w-lg leading-normal font-sans">
@@ -266,8 +245,8 @@ export default function WorkspaceSettings() {
                     Delete Organization
                   </button>
                 </div>
-              </div>
-            </div>
+              </Card>
+            </DashboardSection>
           )}
 
         </div>

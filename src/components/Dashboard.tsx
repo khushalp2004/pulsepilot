@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { clusterLogs, LogCluster } from "@/lib/logClustered";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { DashboardSection } from "@/components/layout/DashboardSection";
+import { Card } from "@/components/layout/Card";
 
 export default function Dashboard() {
   const { 
@@ -122,229 +125,266 @@ export default function Dashboard() {
   }
 
   return (
-    <section id="dashboard" className="animate-fadeIn py-10">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 space-y-12 font-sans">
+    <section id="dashboard" className="animate-fadeIn relative z-10">
+      <div className="w-full space-y-12 font-sans relative z-10">
         
-        {/* Header Title */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight text-zinc-100">Telemetry Workspace</h2>
-            <p className="text-zinc-500 text-sm mt-1">Real-time HTTP requests log streams and API response analytics.</p>
-          </div>
-          
-          {/* Simulator Toggle Control Panel */}
-          <div className="bg-[#050505] border border-white/10 shadow-2xl rounded-xl p-2.5 flex flex-wrap gap-2 items-center">
-            <span className="text-[11px] uppercase tracking-widest font-mono text-zinc-500 px-2 flex items-center space-x-1.5 font-bold">
-              <Zap className="h-3.5 w-3.5 text-white" />
-              <span>Simulator Node:</span>
-            </span>
-            <div className="flex flex-wrap gap-1">
+        {/* Header Title & Simulator */}
+        <PageHeader 
+          title="Telemetry Workspace"
+          description="Real-time distributed tracing and intelligent API response analytics."
+        >
+          {/* Simulator Toggle Control Panel - Ultra Premium Segmented Control */}
+          <div className="relative z-[999] pointer-events-auto bg-[#09090b]/80 backdrop-blur-xl border border-white/5 shadow-2xl rounded-2xl p-1.5 flex flex-wrap items-center">
+            <div className="px-3 py-1 border-r border-white/5 mr-1 flex items-center space-x-2">
+              <Zap className="h-3.5 w-3.5 text-violet-400 animate-pulse" />
+              <span className="text-[10px] uppercase tracking-[0.2em] font-mono text-zinc-400 font-bold select-none">Simulator</span>
+            </div>
+            <div className="flex flex-wrap relative z-[1000]">
               <button
                 onClick={() => setScenario("HEALTHY")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all cursor-pointer border",
+                  "px-4 py-2 rounded-xl text-[11px] font-semibold transition-all duration-300 cursor-pointer relative z-50 pointer-events-auto flex items-center space-x-2",
                   scenario === "HEALTHY" 
-                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.1)]" 
-                    : "bg-white/5 text-zinc-400 border-transparent hover:bg-white/10 hover:text-white"
+                    ? "bg-white/[0.08] text-white shadow-[0_0_20px_rgba(255,255,255,0.05)]" 
+                    : "text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.02]"
                 )}
               >
-                Healthy Base
+                <div className={cn("h-1.5 w-1.5 rounded-full", scenario === "HEALTHY" ? "bg-emerald-400 shadow-[0_0_8px_#10b981]" : "bg-zinc-700")} />
+                <span>Healthy Base</span>
               </button>
               <button
                 onClick={() => setScenario("DB_POOL_EXHAUSTED")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all cursor-pointer border",
+                  "px-4 py-2 rounded-xl text-[11px] font-semibold transition-all duration-300 cursor-pointer relative z-50 pointer-events-auto flex items-center space-x-2",
                   scenario === "DB_POOL_EXHAUSTED" 
-                    ? "bg-rose-500/10 text-rose-400 border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.1)]" 
-                    : "bg-white/5 text-zinc-400 border-transparent hover:bg-rose-500/10 hover:text-rose-400"
+                    ? "bg-rose-500/10 text-rose-300 shadow-[0_0_30px_rgba(244,63,94,0.15)] ring-1 ring-rose-500/20" 
+                    : "text-zinc-500 hover:text-rose-400/70 hover:bg-rose-500/5"
                 )}
               >
-                💥 DB Pool Exhaustion
+                <div className={cn("h-1.5 w-1.5 rounded-full", scenario === "DB_POOL_EXHAUSTED" ? "bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse" : "bg-zinc-700")} />
+                <span>DB Pool Exhaustion</span>
               </button>
               <button
                 onClick={() => setScenario("CHECKOUT_SPIKE")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all cursor-pointer border",
+                  "px-4 py-2 rounded-xl text-[11px] font-semibold transition-all duration-300 cursor-pointer relative z-50 pointer-events-auto flex items-center space-x-2",
                   scenario === "CHECKOUT_SPIKE" 
-                    ? "bg-amber-500/10 text-amber-400 border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.1)]" 
-                    : "bg-white/5 text-zinc-400 border-transparent hover:bg-amber-500/10 hover:text-amber-400"
+                    ? "bg-amber-500/10 text-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/20" 
+                    : "text-zinc-500 hover:text-amber-400/70 hover:bg-amber-500/5"
                 )}
               >
-                ⚠️ Checkout API Spike
+                <div className={cn("h-1.5 w-1.5 rounded-full", scenario === "CHECKOUT_SPIKE" ? "bg-amber-500 shadow-[0_0_8px_#f59e0b] animate-pulse" : "bg-zinc-700")} />
+                <span>Checkout Spike</span>
               </button>
               <button
                 onClick={() => setScenario("AUTH_LATENCY")}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all cursor-pointer border",
+                  "px-4 py-2 rounded-xl text-[11px] font-semibold transition-all duration-300 cursor-pointer relative z-50 pointer-events-auto flex items-center space-x-2",
                   scenario === "AUTH_LATENCY" 
-                    ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/40 shadow-[0_0_15px_rgba(234,179,8,0.1)]" 
-                    : "bg-white/5 text-zinc-400 border-transparent hover:bg-yellow-500/10 hover:text-yellow-400"
+                    ? "bg-yellow-500/10 text-yellow-300 shadow-[0_0_30px_rgba(234,179,8,0.15)] ring-1 ring-yellow-500/20" 
+                    : "text-zinc-500 hover:text-yellow-400/70 hover:bg-yellow-500/5"
                 )}
               >
-                🔑 Auth Cache Lag
+                <div className={cn("h-1.5 w-1.5 rounded-full", scenario === "AUTH_LATENCY" ? "bg-yellow-400 shadow-[0_0_8px_#eab308] animate-pulse" : "bg-zinc-700")} />
+                <span>Auth Cache Lag</span>
               </button>
             </div>
           </div>
-        </div>
+        </PageHeader>
 
-        {/* Telemetry Metrics Panel Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Card 1: API Uptime */}
-          <div className="bg-[#0a0a0a] rounded-xl p-5 border border-white/5 shadow-2xl relative overflow-hidden group hover:border-white/20 transition-all">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="flex justify-between items-center text-zinc-400 relative z-10">
-              <span className="text-[10px] font-mono tracking-widest font-bold uppercase text-zinc-500">API Uptime</span>
-              <Clock className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="mt-4 flex items-baseline justify-between relative z-10">
-              <span className="text-3xl font-bold tracking-tighter text-white font-mono">{stats.uptime}</span>
-              <span className="text-[10px] text-zinc-500 font-mono">Last 30d</span>
-            </div>
-            <div className="mt-3 h-1 w-full bg-[#111] rounded-full overflow-hidden relative z-10">
-              <div 
-                className={cn(
-                  "h-full rounded-full transition-all duration-1000",
-                  scenario === "HEALTHY" ? "bg-emerald-500 shadow-[0_0_10px_#10b981]" : "bg-rose-500 shadow-[0_0_10px_#f43f5e]"
-                )} 
-                style={{ width: scenario === "HEALTHY" ? "99.99%" : "98.42%" }} 
-              />
-            </div>
-          </div>
+        {/* Telemetry Metrics Panel Row (Bento) */}
+        <DashboardSection>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Card 1: API Uptime */}
+            <Card className="h-[140px] flex flex-col justify-between group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+              <div>
+                <div className="flex justify-between items-center text-zinc-400 relative z-10">
+                  <span className="text-[10px] font-semibold tracking-wide uppercase text-zinc-500">API Uptime</span>
+                  <div className="p-1.5 rounded-lg bg-emerald-500/10 ring-1 ring-emerald-500/20">
+                    <Clock className="h-3.5 w-3.5 text-emerald-400" />
+                  </div>
+                </div>
+                <div className="mt-4 flex items-end justify-between relative z-10">
+                  <span className="text-4xl font-bold tracking-tight text-white">{stats.uptime}</span>
+                  <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase mb-1">Last 30d</span>
+                </div>
+              </div>
+              <div className="mt-auto pt-4 relative z-10">
+                <div className="h-1.5 w-full bg-[#111] rounded-full overflow-hidden">
+                  <div 
+                    className={cn(
+                      "h-full rounded-full transition-all duration-1000",
+                      scenario === "HEALTHY" ? "bg-emerald-500 shadow-[0_0_10px_#10b981]" : "bg-rose-500 shadow-[0_0_10px_#f43f5e]"
+                    )} 
+                    style={{ width: scenario === "HEALTHY" ? "99.99%" : "98.42%" }} 
+                  />
+                </div>
+              </div>
+            </Card>
 
           {/* Card 2: Avg Response Time */}
-          <div className="bg-[#0a0a0a] rounded-xl p-5 border border-white/5 shadow-2xl relative overflow-hidden group hover:border-white/20 transition-all">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="flex justify-between items-center text-zinc-400 relative z-10">
-              <span className="text-[10px] font-mono tracking-widest font-bold uppercase text-zinc-500">Avg Latency</span>
-              <Gauge className={cn("h-4 w-4", getMetricColor("latency"))} />
+          <Card className="h-[140px] flex flex-col justify-between group overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 blur-[50px] -mr-10 -mt-10 pointer-events-none transition-opacity duration-700" />
+            <div>
+              <div className="flex justify-between items-center text-zinc-400 relative z-10">
+                <span className="text-[10px] font-semibold tracking-wide uppercase text-zinc-500">Avg Latency</span>
+                <div className={cn("p-1.5 rounded-lg ring-1", getMetricColor("latency").replace("text-", "bg-").replace("400", "500/10") + " " + getMetricColor("latency").replace("text-", "ring-").replace("400", "500/20"))}>
+                  <Gauge className={cn("h-3.5 w-3.5", getMetricColor("latency"))} />
+                </div>
+              </div>
+              <div className="mt-4 flex items-end justify-between relative z-10">
+                <span className={cn("text-4xl font-bold tracking-tight transition-colors duration-500", getMetricColor("latency"))}>
+                  {stats.responseTime}<span className="text-xl ml-0.5 opacity-60">ms</span>
+                </span>
+                <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase mb-1">SLA: &lt;150ms</span>
+              </div>
             </div>
-            <div className="mt-4 flex items-baseline justify-between relative z-10">
-              <span className={cn("text-3xl font-bold tracking-tighter transition-colors duration-500 font-mono", getMetricColor("latency"))}>
-                {stats.responseTime}ms
-              </span>
-              <span className="text-[10px] text-zinc-500 font-mono">SLA: &lt;150ms</span>
-            </div>
-            <div className="mt-2 text-[10px] font-mono text-zinc-600 uppercase relative z-10 tracking-widest">
+            <div className="mt-auto pt-3 text-[10px] font-medium text-zinc-400 relative z-10 flex items-center gap-2">
+              <span className={cn("h-1.5 w-1.5 rounded-full", scenario === "HEALTHY" ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse")} />
               {scenario === "HEALTHY" ? "Nominal latency bounds" : "SLA limit exceeded"}
             </div>
-          </div>
+          </Card>
 
           {/* Card 3: Error Rate */}
-          <div className="bg-[#0a0a0a] rounded-xl p-5 border border-white/5 shadow-2xl relative overflow-hidden group hover:border-white/20 transition-all">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white/[0.03] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="flex justify-between items-center text-zinc-400 relative z-10">
-              <span className="text-[10px] font-mono tracking-widest font-bold uppercase text-zinc-500">Error Rate</span>
-              <ShieldAlert className={cn("h-4 w-4", getMetricColor("error"))} />
+          <Card className="h-[140px] flex flex-col justify-between group overflow-hidden">
+            <div className="absolute bottom-0 right-0 w-32 h-32 bg-rose-500/5 blur-[50px] -mr-10 -mb-10 pointer-events-none" />
+            <div>
+              <div className="flex justify-between items-center text-zinc-400 relative z-10">
+                <span className="text-[10px] font-semibold tracking-wide uppercase text-zinc-500">Error Rate</span>
+                <div className={cn("p-1.5 rounded-lg ring-1", getMetricColor("error").replace("text-", "bg-").replace("400", "500/10") + " " + getMetricColor("error").replace("text-", "ring-").replace("400", "500/20"))}>
+                  <ShieldAlert className={cn("h-3.5 w-3.5", getMetricColor("error"))} />
+                </div>
+              </div>
+              <div className="mt-4 flex items-end justify-between relative z-10">
+                <span className={cn("text-4xl font-bold tracking-tight transition-colors duration-500", getMetricColor("error"))}>
+                  {stats.errorRate}
+                </span>
+                <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase mb-1">SLA: &lt;0.5%</span>
+              </div>
             </div>
-            <div className="mt-4 flex items-baseline justify-between relative z-10">
-              <span className={cn("text-3xl font-bold tracking-tighter transition-colors duration-500 font-mono", getMetricColor("error"))}>
-                {stats.errorRate}
-              </span>
-              <span className="text-[10px] text-zinc-500 font-mono">SLA: &lt;0.5%</span>
-            </div>
-            <div className="mt-2 text-[10px] font-mono text-zinc-600 uppercase relative z-10 tracking-widest">
+            <div className="mt-auto pt-3 text-[10px] font-medium text-zinc-400 relative z-10 flex items-center gap-2">
+              <span className={cn("h-1.5 w-1.5 rounded-full", stats.errorRate === "0.04%" ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-amber-500 shadow-[0_0_8px_#f59e0b] animate-pulse")} />
               {stats.errorRate === "0.04%" ? "Within normal limits" : "Errors spiking"}
             </div>
-          </div>
+          </Card>
 
           {/* Card 4: Active Incidents */}
-          <div className={cn("bg-[#050505] rounded-xl p-5 border transition-all duration-500 relative overflow-hidden", scenario !== "HEALTHY" ? "border-rose-500/50 shadow-[0_0_30px_rgba(244,63,94,0.15)]" : "border-white/5 shadow-2xl")}>
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:14px_14px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
-            <div className="flex justify-between items-center text-zinc-400 relative z-10">
-              <span className="text-[10px] font-mono tracking-widest font-bold uppercase text-zinc-500">Active Incidents</span>
-              <Activity className={cn("h-4 w-4", getMetricColor("incidents"))} />
+          <Card className="h-[140px] flex flex-col justify-between group overflow-hidden">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-rose-500/10 blur-[60px] pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+            <div>
+              <div className="flex justify-between items-center text-zinc-400 relative z-10">
+                <span className="text-[10px] font-semibold tracking-wide uppercase text-zinc-500">Active Incidents</span>
+                <div className={cn("p-1.5 rounded-lg ring-1", getMetricColor("incidents").replace("text-", "bg-").replace("400", "500/10") + " " + getMetricColor("incidents").replace("text-", "ring-").replace("400", "500/20"))}>
+                  <Activity className={cn("h-3.5 w-3.5", getMetricColor("incidents"))} />
+                </div>
+              </div>
+              <div className="mt-4 flex items-end justify-between relative z-10">
+                <span className={cn("text-4xl font-bold tracking-tight transition-colors duration-500", getMetricColor("incidents"))}>
+                  {stats.incidents}
+                </span>
+                <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase text-right leading-tight max-w-[80px] mb-1">Total Faults</span>
+              </div>
             </div>
-            <div className="mt-4 flex items-baseline justify-between relative z-10">
-              <span className={cn("text-3xl font-bold tracking-tighter transition-colors duration-500 font-mono", getMetricColor("incidents"))}>
-                {stats.activeIncidents}
-              </span>
-              <span className="text-[10px] text-zinc-500 font-mono">Triggered</span>
+            <div className="mt-auto pt-3 text-[10px] font-medium text-zinc-400 relative z-10 flex items-center gap-2">
+              <span className={cn("h-1.5 w-1.5 rounded-full", stats.incidents === 0 ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse")} />
+              {stats.incidents === 0 ? "Zero alerts pending" : "Requires attention"}
             </div>
-            <div className="mt-2 text-[10px] font-mono text-zinc-600 uppercase relative z-10 tracking-widest">
-              {stats.activeIncidents > 0 ? "Requires developer triage" : "No attention required"}
-            </div>
+          </Card>
           </div>
-        </div>
+        </DashboardSection>
 
         {/* Dashboard Visualization & Realtime Logs Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Column: Latency Chart */}
-          <div className="lg:col-span-7 bg-[#0a0a0a] rounded-xl border border-white/5 shadow-2xl p-5 space-y-6 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[#050505] bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none" />
-            <div className="relative z-10 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-semibold tracking-tight text-white">Real-Time Response Latency</h3>
-                <p className="text-[11px] text-zinc-500 mt-0.5 font-sans">Telemetry metrics updated dynamically every 2 seconds.</p>
-              </div>
-              <div className="flex items-center space-x-4 text-xs font-mono">
-                <span className="flex items-center space-x-1.5 text-zinc-400">
-                  <span className="h-2 w-2 rounded-full bg-violet-400" />
-                  <span>Latency (ms)</span>
-                </span>
-                <span className="flex items-center space-x-1.5 text-zinc-400">
-                  <span className="h-2 w-2 rounded-full bg-rose-400" />
-                  <span>Error Rate (%)</span>
-                </span>
-              </div>
-            </div>
+          <div className="lg:col-span-7">
+            <DashboardSection title="Real-Time Response Latency" description="Telemetry metrics updated dynamically every 2 seconds.">
+              <Card className="h-[420px] p-6 flex flex-col relative overflow-hidden group">
+                <div className="absolute inset-0 bg-[#050505] pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/10 via-[#050505] to-[#050505] pointer-events-none opacity-50" />
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+                
+                <div className="relative z-10 flex items-center justify-between mb-8">
+                  <div className="flex items-center space-x-3">
+                    <div className="h-2 w-2 rounded-full bg-violet-500 shadow-[0_0_10px_#8b5cf6] animate-pulse" />
+                    <span className="text-xs font-medium text-white tracking-wide">Live Telemetry Feed</span>
+                  </div>
+                  <div className="flex items-center space-x-5 text-xs font-medium">
+                    <span className="flex items-center space-x-2 text-zinc-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                      <span>Latency (ms)</span>
+                    </span>
+                    <span className="flex items-center space-x-2 text-zinc-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+                      <span>Error Rate (%)</span>
+                    </span>
+                  </div>
+                </div>
 
-            <div className="h-[280px] w-full">
+                <div className="flex-1 w-full relative z-10 -ml-4">
               {mounted ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <AreaChart data={chartData} margin={{ top: 20, right: 0, left: -10, bottom: 0 }}>
                     <defs>
                       <linearGradient id="latencyGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.25} />
+                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.4} />
                         <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.0} />
                       </linearGradient>
                       <linearGradient id="errorGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.2} />
+                        <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
                         <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#18181b" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#ffffff08" vertical={false} />
                     <XAxis 
                       dataKey="time" 
-                      stroke="#3f3f46" 
-                      fontSize={9} 
+                      stroke="#52525b" 
+                      fontSize={10} 
                       fontFamily="monospace"
                       tickLine={false} 
+                      axisLine={false}
+                      dy={10}
                     />
                     <YAxis 
                       yAxisId="left"
                       stroke="#8b5cf6" 
-                      fontSize={9} 
+                      fontSize={10} 
                       fontFamily="monospace"
                       tickLine={false}
                       axisLine={false}
+                      dx={-10}
                     />
                     <YAxis 
                       yAxisId="right"
                       orientation="right"
                       stroke="#f43f5e" 
-                      fontSize={9} 
+                      fontSize={10} 
                       fontFamily="monospace"
                       tickLine={false}
                       axisLine={false}
+                      dx={10}
                     />
                     <Tooltip 
                       contentStyle={{ 
-                        backgroundColor: "#09090b", 
-                        borderColor: "#27272a", 
-                        borderRadius: "8px",
-                        fontSize: "11px",
-                        fontFamily: "monospace"
+                        backgroundColor: "rgba(9, 9, 11, 0.8)", 
+                        backdropFilter: "blur(12px)",
+                        borderColor: "rgba(255,255,255,0.1)", 
+                        borderRadius: "12px",
+                        fontSize: "12px",
+                        fontFamily: "monospace",
+                        boxShadow: "0 20px 40px rgba(0,0,0,0.4)"
                       }}
-                      labelStyle={{ color: "#a1a1aa" }}
+                      itemStyle={{ fontWeight: "bold" }}
+                      labelStyle={{ color: "#a1a1aa", marginBottom: "4px" }}
                     />
                     <Area 
                       yAxisId="left"
                       type="monotone" 
                       dataKey="latency" 
                       name="Latency"
-                      stroke="#8b5cf6" 
-                      strokeWidth={2}
+                      stroke="#a78bfa" 
+                      strokeWidth={3}
                       fillOpacity={1} 
                       fill="url(#latencyGlow)" 
                     />
@@ -353,27 +393,31 @@ export default function Dashboard() {
                       type="monotone" 
                       dataKey="errorRate" 
                       name="Error %"
-                      stroke="#f43f5e" 
-                      strokeWidth={1.5}
+                      stroke="#fb7185" 
+                      strokeWidth={3}
                       fillOpacity={1} 
                       fill="url(#errorGlow)" 
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full w-full bg-zinc-950/20 border border-zinc-900 rounded-lg flex items-center justify-center text-zinc-600 animate-pulse text-xs">
-                  Connecting to live chart streamer...
+                <div className="h-full w-full bg-zinc-950/40 rounded-xl flex items-center justify-center text-zinc-500 animate-pulse text-sm">
+                  Connecting to streaming feed...
                 </div>
               )}
-            </div>
+                </div>
+              </Card>
+            </DashboardSection>
           </div>
 
           {/* Right Column: Console Log Feed */}
-          <div className="lg:col-span-5 bg-[#0a0a0a] rounded-xl border border-white/5 shadow-2xl p-5 flex flex-col h-[382px] relative overflow-hidden">
-            <div className="absolute inset-0 bg-[#050505] pointer-events-none z-0" />
-            
-            {/* Header + Search bar */}
-            <div className="space-y-4 mb-4 shrink-0 relative z-10">
+          <div className="lg:col-span-5">
+            <DashboardSection title="Request Console">
+              <Card noPadding className="flex flex-col h-[382px] relative overflow-hidden bg-[#0a0a0a]">
+                <div className="absolute inset-0 bg-[#050505] pointer-events-none z-0" />
+                
+                {/* Header + Search bar */}
+                <div className="space-y-4 mb-4 shrink-0 relative z-10 p-5 pb-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <h3 className="text-sm font-semibold tracking-tight text-white">Request Console</h3>
@@ -538,9 +582,11 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
-          </div>
-          
+          </Card>
+          </DashboardSection>
         </div>
+          
+      </div>
       </div>
     </section>
   );

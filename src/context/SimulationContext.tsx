@@ -159,7 +159,7 @@ interface SimulationContextProps {
   billingPlan: "Free" | "Pro" | "Enterprise";
   setBillingPlan: (plan: "Free" | "Pro" | "Enterprise") => void;
   logsIngestedCount: number;
-  runDiagnostics: () => Promise<void>;
+  runDiagnostics: () => Promise<any>;
   isDiagnosing: boolean;
 }
 
@@ -232,6 +232,36 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       });
       // Actually resolve the outage by removing error/latency logs
       setLogs((prev) => prev.filter(l => l.statusCode < 400 && l.responseTime < 1000));
+    } else if (sc === "DB_POOL_EXHAUSTED") {
+      setAiAnalysis({
+        rootCause: "Database Connection Pool Exhaustion",
+        severity: "Critical",
+        affectedServices: "Postgres, Auth-Service",
+        suggestedFix: "Increase PRISMA_CONNECTION_LIMIT or scale PgBouncer immediately.",
+        confidence: 96,
+        groupings: [{ title: "503 Service Unavailable", count: 42, sample: "connection timeout" }],
+      });
+      setStats(prev => ({ ...prev, status: "Critical", errorRate: "4.2%", activeIncidents: 1, responseTime: 1250 }));
+    } else if (sc === "CHECKOUT_SPIKE") {
+      setAiAnalysis({
+        rootCause: "Checkout API Spike",
+        severity: "Warning",
+        affectedServices: "Checkout-Service, Stripe-Webhooks",
+        suggestedFix: "Enable rate limiting on /api/checkout and scale checkout pods.",
+        confidence: 88,
+        groupings: [{ title: "429 Too Many Requests", count: 120, sample: "rate limit exceeded" }],
+      });
+      setStats(prev => ({ ...prev, status: "Warning", errorRate: "1.8%", activeIncidents: 1, responseTime: 850 }));
+    } else if (sc === "AUTH_LATENCY") {
+      setAiAnalysis({
+        rootCause: "Auth Cache Latency",
+        severity: "Warning",
+        affectedServices: "Auth-Service, Redis",
+        suggestedFix: "Investigate Redis cache hit ratio. Possible cache eviction storm.",
+        confidence: 92,
+        groupings: [{ title: "High Latency > 1s", count: 25, sample: "cache miss" }],
+      });
+      setStats(prev => ({ ...prev, status: "Warning", errorRate: "0.5%", activeIncidents: 1, responseTime: 2100 }));
     }
   };
 
@@ -452,8 +482,8 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [isDiagnosing, setIsDiagnosing] = useState(false);
 
   // Manual trigger for dynamic AI analysis from Groq / heuristics API
-  const runDiagnostics = async () => {
-    if (!activeProject) return;
+  const runDiagnostics = async (): Promise<any> => {
+    if (!activeProject) return null;
     setIsDiagnosing(true);
 
     try {
@@ -467,27 +497,6 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (data.success && data.analysis) {
         setAiAnalysis(data.analysis);
         
-        // Post incident to DB if we are active and in connected mode
-        if (
-          isSupabaseAvailable &&
-          supabase &&
-          data.analysis.severity !== "Healthy" &&
-          dbStatus === "connected"
-        ) {
-          fetch("/api/incidents", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              rootCause: data.analysis.rootCause,
-              severity: data.analysis.severity,
-              affectedServices: data.analysis.affectedServices,
-              suggestedFix: data.analysis.suggestedFix,
-              confidence: data.analysis.confidence,
-              project_id: activeProject.id,
-            }),
-          }).catch((e) => console.error("Failed to post active incident: ", e));
-        }
-
         // Sync timeline
         if (data.analysis.severity !== "Healthy") {
           setTimeline([
@@ -501,9 +510,12 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             { id: "e2", time: "Just Now", event: "Baseline model calibrated for all microservices", status: "success" },
           ]);
         }
+        return data.analysis;
       }
+      return null;
     } catch (e) {
       console.error("Failed to fetch diagnostics:", e);
+      return null;
     } finally {
       setIsDiagnosing(false);
     }
