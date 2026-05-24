@@ -281,14 +281,14 @@ export default function Dashboard() {
               </div>
               <div className="mt-4 flex items-end justify-between relative z-10">
                 <span className={cn("text-4xl font-bold tracking-tight transition-colors duration-500", getMetricColor("incidents"))}>
-                  {stats.incidents}
+                  {stats.activeIncidents}
                 </span>
                 <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase text-right leading-tight max-w-[80px] mb-1">Total Faults</span>
               </div>
             </div>
             <div className="mt-auto pt-3 text-[10px] font-medium text-zinc-400 relative z-10 flex items-center gap-2">
-              <span className={cn("h-1.5 w-1.5 rounded-full", stats.incidents === 0 ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse")} />
-              {stats.incidents === 0 ? "Zero alerts pending" : "Requires attention"}
+              <span className={cn("h-1.5 w-1.5 rounded-full", stats.activeIncidents === 0 ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-rose-500 shadow-[0_0_8px_#f43f5e] animate-pulse")} />
+              {stats.activeIncidents === 0 ? "Zero alerts pending" : "Requires attention"}
             </div>
           </Card>
           </div>
