@@ -11,7 +11,8 @@ export async function POST(request: NextRequest) {
 
     const clientId = process.env.SLACK_CLIENT_ID;
     const clientSecret = process.env.SLACK_CLIENT_SECRET;
-    const redirectUri = process.env.SLACK_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.SLACK_REDIRECT_URI || `${appUrl}/auth/slack/callback`;
 
     if (!clientId || !clientSecret) {
       return NextResponse.json({ success: false, error: "Slack OAuth credentials not configured." }, { status: 500 });

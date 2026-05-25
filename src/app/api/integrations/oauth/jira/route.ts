@@ -11,7 +11,8 @@ export async function POST(request: NextRequest) {
 
     const clientId = process.env.JIRA_CLIENT_ID;
     const clientSecret = process.env.JIRA_CLIENT_SECRET;
-    const redirectUri = process.env.JIRA_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.JIRA_REDIRECT_URI || `${appUrl}/auth/jira/callback`;
 
     if (!clientId || !clientSecret) {
       return NextResponse.json({ success: false, error: "Jira OAuth credentials not configured." }, { status: 500 });

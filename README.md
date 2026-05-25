@@ -49,3 +49,4 @@ For more detailed information on specific components of the PulsePilot AI platfo
 - [ARCHITECTURE.md](ARCHITECTURE.md) - System design, tech stack, and folder structure.
 - [API.md](API.md) - Internal and external REST API endpoint documentation.
 - [INTEGRATIONS.md](INTEGRATIONS.md) - Guide for setting up third-party services and OAuth.
+- [DIAGRAMS.md](DIAGRAMS.md) - Architectural diagrams and workflows.

@@ -13,7 +13,8 @@ export async function GET(request: NextRequest) {
     if (provider === "github") {
       const clientId = process.env.GITHUB_CLIENT_ID;
       const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-      const redirectUri = process.env.GITHUB_REDIRECT_URI;
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const redirectUri = process.env.GITHUB_REDIRECT_URI || `${appUrl}/auth/github/callback`;
 
       if (!clientId || !clientSecret) {
         return NextResponse.json({ error: "GitHub OAuth credentials are not configured on the server." }, { status: 500 });
@@ -91,7 +92,8 @@ export async function GET(request: NextRequest) {
     if (provider === "google") {
       const clientId = process.env.GOOGLE_CLIENT_ID;
       const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-      const redirectUri = process.env.GOOGLE_REDIRECT_URI;
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appUrl}/auth/google/callback`;
 
       if (!clientId || !clientSecret) {
         return NextResponse.json({ error: "Google OAuth credentials are not configured on the server." }, { status: 500 });

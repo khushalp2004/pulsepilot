@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
 
   if (provider === "github") {
     const clientId = process.env.GITHUB_CLIENT_ID;
-    const redirectUri = process.env.GITHUB_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.GITHUB_REDIRECT_URI || `${appUrl}/auth/github/callback`;
     const purpose = searchParams.get("purpose") || "login";
     const projectId = searchParams.get("projectId") || "global";
 
@@ -33,7 +34,8 @@ export async function GET(request: NextRequest) {
   
   if (provider === "google") {
     const clientId = process.env.GOOGLE_CLIENT_ID;
-    const redirectUri = process.env.GOOGLE_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${appUrl}/auth/google/callback`;
 
     if (!clientId) {
       console.warn("Direct OAuth warning: GOOGLE_CLIENT_ID is not configured in .env.local.");
@@ -54,7 +56,8 @@ export async function GET(request: NextRequest) {
 
   if (provider === "slack") {
     const clientId = process.env.SLACK_CLIENT_ID;
-    const redirectUri = process.env.SLACK_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.SLACK_REDIRECT_URI || `${appUrl}/auth/slack/callback`;
     const projectId = searchParams.get("projectId") || "global";
     
     if (!clientId) {
@@ -73,7 +76,8 @@ export async function GET(request: NextRequest) {
 
   if (provider === "jira") {
     const clientId = process.env.JIRA_CLIENT_ID;
-    const redirectUri = process.env.JIRA_REDIRECT_URI;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const redirectUri = process.env.JIRA_REDIRECT_URI || `${appUrl}/auth/jira/callback`;
     const projectId = searchParams.get("projectId") || "global";
     
     if (!clientId) {
